@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>En memoria de mi perro</title>
+<style>
+:root{--bg:#fbf6ef;--card:#fffdf9;--ink:#3a2f28;--soft:#8a7868;--accent:#c9794a;--line:#eadfce;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1814;--card:#262019;--ink:#f1e7da;--soft:#b3a18f;--accent:#e39a6b;--line:#3a3028;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1814;--card:#262019;--ink:#f1e7da;--soft:#b3a18f;--accent:#e39a6b;--line:#3a3028;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:0 20px 60px}
+.hero{text-align:center;padding:64px 0 36px}
+.paw{font-size:44px}
+h1{font-size:clamp(2.2rem,8vw,3.6rem);margin:8px 0 4px;font-weight:600}
+.years{color:var(--soft);letter-spacing:.15em}
+.quote{font-style:italic;color:var(--soft);margin:22px auto 0;max-width:460px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:22px}
+h2{margin:0 0 10px;font-size:1.3rem;color:var(--accent)}
+.moments{display:flex;flex-direction:column;gap:18px}
+.moment{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .7s ease,opacity .7s ease}
+.moment.open{grid-template-rows:1fr;opacity:1}
+.mi{overflow:hidden}
+.mc{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:14px;margin-bottom:2px}
+.mc img,.mc video{width:100%;max-height:520px;object-fit:contain;border-radius:10px;display:block;background:var(--line)}
+.ph{aspect-ratio:16/10;border-radius:10px;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:2.4rem}
+.mc p{margin:12px 2px 0}
+.next{text-align:center;margin-top:18px}
+.candle{text-align:center}
+.flame{font-size:54px;display:inline-block;animation:fl 2s ease-in-out infinite}
+.flame.off{filter:grayscale(1) opacity(.35);animation:none}
+@keyframes fl{50%{transform:scale(1.08) rotate(-3deg)}}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+#toast{text-align:center;color:var(--soft);min-height:1.5em;margin-top:10px}
+footer{text-align:center;color:var(--soft);margin-top:34px;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="paw">🐾</div>
+    <h1 id="name"></h1>
+    <div class="years" id="years"></div>
+    <p class="quote" id="quote"></p>
+  </header>
+
+  <section>
+    <h2>Su historia</h2>
+    <p id="story"></p>
+  </section>
+
+  <section>
+    <h2>Sus recuerdos</h2>
+    <div class="moments" id="moments"></div>
+    <div class="next"><button id="more">Abrir el primer recuerdo</button></div>
+  </section>
+
+  <section class="candle">
+    <h2>Una vela para él</h2>
+    <div class="flame off" id="flame">🕯️</div>
+    <p><button id="light">Encender una vela</button></p>
+  </section>
+
+  <div class="actions">
+    <button class="alt" id="theme">Cambiar tema</button>
+  </div>
+  <div id="toast" role="status"></div>
+  <footer id="footer"></footer>
+</main>
+
+<script>
+// ✏️ EDITA AQUÍ: todo el contenido de la página sale de este bloque
+const CONFIG = {
+  name: "Charly",
+  born: "",
+  died: "",
+  quote: "Los perros no son toda nuestra vida, pero hacen nuestra vida completa.",
+  story: "Aquí va su historia: cómo llegó a tu vida, cómo era su carácter, qué lo hacía único. Escríbelo con tus palabras.",
+  // media: {type:"img"|"video", src:"..."}  (null = marcador de huellita)
+  moments: [
+    {text:"Con su abrigo puesto, listo para salir a la calle.", media:{type:"img", src:"media/charlycalle.jpeg"}},
+    {text:"Metido en su cajita de la cocina, con esa carita de no haber roto un plato.", media:{type:"img", src:"media/charlycesta.jpeg"}},
+    {text:"Echando la siesta, con el hocico apoyado y un ojito medio abierto.", media:{type:"img", src:"media/charlydurmiendo.jpeg"}},
+    {text:"Su último paseo.", media:{type:"video", src:"media/ultimopaseo.mp4"}}
+  ],
+  footer: "Siempre en nuestro corazón"
+};
+
+const $ = id => document.getElementById(id);
+document.title = "En memoria de " + CONFIG.name;
+$("name").textContent = CONFIG.name;
+$("years").textContent = CONFIG.born && CONFIG.died ? CONFIG.born + " – " + CONFIG.died : "";
+$("quote").textContent = "“" + CONFIG.quote + "”";
+$("story").textContent = CONFIG.story;
+$("footer").textContent = CONFIG.footer + " 🤍";
+CONFIG.moments.forEach(m => {
+  const w = document.createElement("div"); w.className = "moment";
+  const mi = document.createElement("div"); mi.className = "mi";
+  const mc = document.createElement("div"); mc.className = "mc";
+  let e;
+  if (!m.media) { e = document.createElement("div"); e.className = "ph"; e.textContent = "🐾"; }
+  else if (m.media.type === "video") { e = document.createElement("video"); e.src = m.media.src; e.controls = true; e.playsInline = true; e.preload = "metadata"; }
+  else { e = document.createElement("img"); e.src = m.media.src; e.alt = m.text; e.loading = "lazy"; }
+  const p = document.createElement("p"); p.textContent = m.text;
+  mc.append(e, p); mi.appendChild(mc); w.appendChild(mi); $("moments").appendChild(w);
+});
+let opened = 0;
+$("more").onclick = () => {
+  const all = document.querySelectorAll(".moment");
+  if (opened < all.length) { all[opened].classList.add("open"); all[opened].scrollIntoView({behavior:"smooth", block:"center"}); opened++; }
+  $("more").textContent = opened < all.length ? "Abrir el siguiente recuerdo" : "Eso fue todo, gracias por recordarlo 🤍";
+  if (opened >= all.length) $("more").disabled = true;
+};
+
+function toast(t){ $("toast").textContent = t; setTimeout(() => $("toast").textContent = "", 3000); }
+
+$("light").onclick = () => {
+  const f = $("flame"); const off = f.classList.toggle("off");
+  $("light").textContent = off ? "Encender una vela" : "Apagar la vela";
+};
+
+
+$("theme").onclick = () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+};
+</script>
+</body>
+</html>
